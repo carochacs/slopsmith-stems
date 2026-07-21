@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-SlopSmith Stems is a full-band music practice platform built as plugins for [SlopSmith](https://github.com/byrongamatos/slopsmith). It adds stem separation (Demucs), Clone Hero drum chart support, vocal pitch detection, multiplayer, and a management dashboard.
+SlopSmith Stems is a full-band music practice platform built as plugins for [SlopSmith](https://github.com/carochacs/slopsmith). It adds stem separation (Demucs), Clone Hero drum chart support, vocal pitch detection, multiplayer, and a management dashboard.
 
 ## Architecture
 
