@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit config for SlopSmith Stems. This repo has two very different
+# code shapes — standalone CLI pipeline scripts at the root, and Slopsmith
+# plugin backends under plugins/*/ — that follow different conventions.
+# Claude Code agents working this repo should address CodeRabbit comments
+# like any other reviewer's (see the main slopsmith repo's constitution.md
+# for the general review-loop pattern this ecosystem follows).
+
+language: en-US
+early_access: false
+
+tone_instructions: >-
+  This repo is developed by a solo maintainer working with Claude Code
+  agents. Prioritize correctness in the audio-sync / chart-timing math
+  (audio_sync.py, combine_charts.py) and WebSocket sync logic
+  (plugins/multiplayer) over style nits.
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!**/*.min.js"
+    - "!**/node_modules/**"
+  path_instructions:
+    - path: "*.py"
+      instructions: |
+        Standalone CLI pipeline scripts (stem_separate.py, batch_process.py,
+        combine_charts.py, audio_sync.py, midi_parser.py, audio_align.py,
+        track_discovery.py, create_backing.py) — run directly via `python
+        script.py ...` or from the dashboard plugin, not inside a Slopsmith
+        plugin `context`. `print()` for user-facing CLI progress output is
+        correct here, not a logging violation — this is NOT the same
+        convention as plugins/*/routes.py (see below).
+    - path: "plugins/**/routes.py"
+      instructions: |
+        Slopsmith plugin backend — exports `setup(app, context)`. All
+        output goes through `context["log"]`, never `print()`. Sibling
+        modules must be loaded via `context["load_sibling"](name)`, not a
+        bare `import`. Minimal docstrings are the house style.
+    - path: "plugins/**/screen.js"
+      instructions: |
+        Vanilla JS IIFE loaded as a plain `<script>` tag — no bundler, no
+        framework, no build step (project-wide constraint, see CLAUDE.md
+        "Key Decisions" #3). Don't suggest React/Vue or an import-based
+        module split. Cross-plugin communication goes through
+        `window.slopsmith.on/emit`, not direct function calls into sibling
+        plugins.
+    - path: "plugins/drum_highway/**"
+      instructions: |
+        `type: "visualization"` plugin — exports
+        `window.slopsmithViz_drum_highway` as a renderer factory (see core
+        Slopsmith's setRenderer contract). Don't flag the absence of a
+        standalone `init()`/render loop; it's driven by the host highway.
+    - path: "plugins/vocal_highway/**"
+      instructions: |
+        `type: "visualization"` plugin, same setRenderer contract as
+        drum_highway. Pitch detection (autocorrelation) runs client-side
+        via Web Audio API — no server round-trip is expected or missing.
+    - path: "**/*.md"
+      instructions: |
+        Documentation. Don't request docstring coverage in code based on
+        gaps here.
+
+chat:
+  auto_reply: true

@@ -178,3 +178,10 @@ python midi_parser.py notes.mid --output test_drums.json
 | Mic not working | Browser permissions | Allow microphone access, use HTTPS |
 | Multiplayer desync | Network latency | Reduce sync interval in routes.py |
 | PSARC extraction fails | Encrypted audio | Use Rocksmith Custom Song Toolkit first |
+
+## Working with CodeRabbit
+
+CodeRabbit reviews PRs on this repo automatically. `.coderabbit.yaml` distinguishes the two code shapes here — standalone CLI pipeline scripts at the root (where `print()` for progress output is correct) vs. `plugins/*/routes.py` (which must use `context["log"]`) — so it doesn't hold one to the other's rules. Read that file before assuming a review comment is wrong. When working a PR here:
+- After pushing a fix, give CodeRabbit a pass (`@coderabbitai review` if it doesn't auto-trigger) and treat its comments like any other reviewer's — fix or reply with a reason, don't silently ignore.
+- Resolve review threads as fixes land so the PR reflects live state.
+- Don't let CodeRabbit approval substitute for a human merge decision.
